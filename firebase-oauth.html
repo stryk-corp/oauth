@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1" />
+ <title>Sign in with Google</title>
+ <style>
+ body { font-family: 'Segoe UI', Roboto, Arial; background: linear-gradient(135deg,#12203a0%,#0f1724100%); color:#fff; display:flex; align-items:center; justify-content:center; height:100vh; margin:0 }
+ .card { background: rgba(255,255,255,0.06); padding:28px; border-radius:12px; width:420px; text-align:center; box-shadow:06px24px rgba(0,0,0,0.5) }
+ h1{ font-size:20px; margin:0012px }
+ p{ color:#cbd5e1; font-size:13px }
+ .gbtn{ display:inline-flex; align-items:center; gap:12px; padding:10px14px; background:#fff; color:#202124; border-radius:8px; cursor:pointer; font-weight:600; box-shadow:06px18px rgba(50,50,93,0.1); border:none }
+ .gicon{ width:20px; height:20px }
+ .note{ font-size:12px; color:#93a3c4; margin-top:12px }
+ </style>
+</head>
+<body>
+ <div class="card">
+ <h1>Continue with Google</h1>
+ <p>Sign in with your Google account to continue into the desktop app.</p>
+ <button id="googleSign" class="gbtn">
+ <svg class="gicon" viewBox="00533.5544.3"><path fill="#4285F4" d="M533.5278.4c0-18.5-1.5-37.1-4.7-55.1H272v104.4h146.9c-6.334.3-25.163.4-53.683v68h86.5c50.6-46.681.7-115.481.7-200.3z"/><path fill="#34A853" d="M272544.3c72.60133.7-24.1178.3-65.4l-86.5-68c-24.116.1-5525.6-91.825.6-70.70-130.6-47.7-152-111.7h-89.7v70.2C83.1478.9168.6544.3272544.3z"/><path fill="#FBBC05" d="M120330.8c-11.2-33.4-11.2-69.40-102.8V158h-89.7C7.6203.80238.60272.1s7.668.330.3114.1L120330.8z"/><path fill="#EA4335" d="M272107.6c38.7-.675.913.6104.139.8l78-78C403.423.5344.602720168.6083.165.430.3158l89.770.2C141.4155.3201.3107.6272107.6z"/></svg>
+ Sign in with Google
+ </button>
+ <div class="note">This page uses Firebase for authentication. You will be redirected back to the app with a token.</div>
+ </div>
+
+ <script type="module">
+ import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js'
+ import { getAuth, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js'
+
+ // Firebase config - replace with your project's config if needed
+ const firebaseConfig = {
+ apiKey: 'AIzaSyC2xUAWTedwb7cTXf2URadaRBiZJGy3Too',
+ authDomain: 'grand-plasma-367308.firebaseapp.com',
+ projectId: 'grand-plasma-367308',
+ storageBucket: 'grand-plasma-367308.firebasestorage.app',
+ messagingSenderId: '323600567456',
+ appId: '1:323600567456:web:4aea00a73cdb0fb43d4dc5',
+ measurementId: 'G-SE2QK4NJ8Q'
+ }
+
+ const redirectUri = 'https://oauth-port.drstryk.com/' // the page will redirect here with id_token in fragment
+
+ const app = initializeApp(firebaseConfig)
+ const auth = getAuth(app)
+ const provider = new GoogleAuthProvider()
+
+ const btn = document.getElementById('googleSign')
+ btn.addEventListener('click', async () => {
+ try {
+ const result = await signInWithPopup(auth, provider)
+ const user = result.user
+ const idToken = await user.getIdToken(/* forceRefresh */ true)
+ // Redirect back to the redirectUri with id_token in fragment so the desktop app can capture it
+ const frag = `#id_token=${encodeURIComponent(idToken)}&email=${encodeURIComponent(user.email || '')}`
+ window.location.href = redirectUri + frag
+ } catch (err) {
+ console.error('Sign-in error', err)
+ alert('Sign-in failed: ' + (err && err.message))
+ }
+ })
+
+ // Optionally auto-trigger the popup if user arrives with ?auto=1
+ if (location.search.indexOf('auto=1') !== -1) {
+ btn.click()
+ }
+ </script>
+</body>
+</html>
